@@ -77,6 +77,12 @@ namespace BalconyDefense
             foreach (var kv in ammo) { var d = Find(kv.Key); kv.Value[0] = d.magSize; kv.Value[1] = d.reserveMax; }
             // 预实例化视模型
             foreach (var d in unlocked) EnsureView(d);
+            // 先隐藏全部视图，避免重新开始时上一把武器残留（current=-1 时 Select 不会隐藏旧枪）
+            foreach (var kv in views) if (kv.Value != null) kv.Value.SetActive(false);
+            // 停止可能残留的喷火状态
+            if (flamePs != null && flamePs.isPlaying) flamePs.Stop();
+            if (flameLight != null) flameLight.enabled = false;
+            reloading = false; reloadTimer = 0; spinTimer = 0; zooming = false;
             current = -1;
             Select(0);
             player.CenterView();
