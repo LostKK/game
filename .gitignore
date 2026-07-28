@@ -1,0 +1,29 @@
+# Unity 标准忽略
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+.DS_Store
+crashlytics-build.properties
+
+# 本地构建与测试产物
+build_*_log.txt
+autotest*_log.txt
+shot_*.png
+Stevedore.conf
+build_log.txt
+diag_log.txt
+final_check_log.txt
+final_test_log.txt
+verify_log.txt
