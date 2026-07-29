@@ -6,7 +6,42 @@ namespace BalconyDefense
     /// <summary>无头冒烟测试：自动开第 1 关、轮流切枪开火，验证核心运行时无异常。</summary>
     public class AutoTester : MonoBehaviour
     {
-        void Start() { StartCoroutine(Run()); }
+        const string ShotDir = "/Users/worker007/Documents/kimi/workspace/BalconyDefense/";
+
+        static bool IsQA()
+        {
+            foreach (var a in System.Environment.GetCommandLineArgs())
+                if (a == "-bdqa") return true;
+            return false;
+        }
+
+        void Start() { StartCoroutine(IsQA() ? RunQA() : Run()); }
+
+        /// <summary>QA 拍照模式：6 种僵尸排一列看模型/帽子/动画，13 把武器逐把看视模型。</summary>
+        IEnumerator RunQA()
+        {
+            yield return new WaitForSeconds(1.2f);
+            GameManager.I.StartLevel(0);
+            yield return new WaitForSeconds(0.8f);
+            var ids = new[] { "normal", "cone", "bucket", "dancer", "runner", "tank" };
+            for (int i = 0; i < ids.Length; i++)
+                GameManager.I.DebugSpawnAt(ids[i], new Vector3(-7.5f + i * 3f, 0, 13f));
+            yield return new WaitForSeconds(2f);
+            var pc = FindObjectOfType<PlayerController>();
+            if (pc != null) pc.SetView(0, 8f);
+            yield return null;
+            ScreenCapture.CaptureScreenshot(ShotDir + "shot_zombies.png");
+            yield return new WaitForSeconds(0.5f);
+            GameManager.I.DebugGodMode();   // 清空僵尸+血量拉满，防止武器拍照期间失守
+            for (int w = 0; w < 13; w++)
+            {
+                WeaponSystem.I.Select(w);
+                yield return new WaitForSeconds(0.9f);
+                ScreenCapture.CaptureScreenshot(ShotDir + "shot_w" + w.ToString("D2") + ".png");
+            }
+            Debug.Log("=== QA SHOTS DONE ===");
+            Application.Quit(0);
+        }
 
         IEnumerator Run()
         {
@@ -95,12 +130,17 @@ namespace BalconyDefense
                 if (shot6 && !shot7 && t > 34.5f)
                 {
                     // 越线拉回测试：另找一只瞬移到阳台下方死角，验证被硬性规则拉回栅栏前
-                    fz = FirstAlive();
-                    if (fz != null)
+                    // 仅在 Playing 状态执行（GameOver 后僵尸停止更新，属于正常）
+                    if (GameManager.I.State != GameState.Playing) { shot7 = true; shot8 = true; Debug.Log("CLAMPTEST SKIP: 游戏已结束"); }
+                    else
                     {
-                        shot7 = true;
-                        fz.transform.position = new Vector3(0, 0, 5f);
-                        clampCheckT = t + 1.2f;
+                        fz = FirstAlive();
+                        if (fz != null)
+                        {
+                            shot7 = true;
+                            fz.transform.position = new Vector3(0, 0, 5f);
+                            clampCheckT = t + 1.2f;
+                        }
                     }
                 }
                 if (shot7 && !shot8 && t > clampCheckT)
@@ -109,7 +149,9 @@ namespace BalconyDefense
                     if (fz != null && !fz.Dead)
                     {
                         float zz = fz.transform.position.z;
-                        Debug.Log("CLAMPTEST z=" + zz.ToString("F2") + (zz >= GameManager.I.attackZ - 0.01f ? " CLAMP-OK" : " CLAMP-FAIL"));
+                        Debug.Log("CLAMPTEST z=" + zz.ToString("F2") + " attackZ=" + GameManager.I.attackZ.ToString("F2") +
+                            " state=" + GameManager.I.State + " active=" + fz.gameObject.activeInHierarchy + " enabled=" + fz.enabled +
+                            (zz >= GameManager.I.attackZ - 0.01f ? " CLAMP-OK" : " CLAMP-FAIL"));
                     }
                 }
                 if (fireT > 0.25f && t < 16f)  // 后半程停火，让僵尸走近便于观察

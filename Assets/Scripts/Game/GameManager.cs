@@ -52,7 +52,7 @@ namespace BalconyDefense
         {
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             // 冒烟测试机器人仅在开发版/编辑器中响应 -bdautotest 启动参数
-            if (System.Environment.CommandLine.Contains("-bdautotest"))
+            if (System.Environment.CommandLine.Contains("-bdautotest") || System.Environment.CommandLine.Contains("-bdqa"))
                 gameObject.AddComponent<AutoTester>();
 #endif
         }
@@ -154,6 +154,29 @@ namespace BalconyDefense
         }
 
         // ---------- 战场 ----------
+        /// <summary>QA 拍照：血量拉满防失守，并可清空场上僵尸。</summary>
+        public void DebugGodMode()
+        {
+            HouseHp = HouseHpMax = 999999;
+            var copy = new List<Zombie>(alive);
+            foreach (var z in copy) if (z != null) Destroy(z.gameObject);
+            alive.Clear();
+        }
+
+        /// <summary>QA 拍照：在指定位置生成指定类型僵尸。</summary>
+        public Zombie DebugSpawnAt(string id, Vector3 pos)
+        {
+            int idx = 0; var defs = ZombieDef.Catalog();
+            for (int i = 0; i < defs.Length; i++) if (defs[i].id == id) idx = i;
+            var prefab = zombiePrefabs[idx];
+            if (prefab == null) return null;
+            var go = Instantiate(prefab, pos, Quaternion.Euler(0, 180f, 0));
+            var z = go.GetComponent<Zombie>();
+            z.Init(defs[idx], this);
+            alive.Add(z);
+            return z;
+        }
+
         void SpawnZombie(string id)
         {
             int idx = 0; var defs = ZombieDef.Catalog();

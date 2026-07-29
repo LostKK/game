@@ -32,6 +32,7 @@ namespace BalconyDefense.EditorTools
             PrefabFactory.BuildAllZombies(ZombieDir, zombieLayer);
             // Blender FBX 高精模型覆盖图元预制体（FBX 缺失时保留图元回退）
             BlenderPrefabBuilder.BuildAll(WeaponDir, ZombieDir, PropDir, zombieLayer);
+            CC0PrefabBuilder.BuildCC0All(ZombieDir, WeaponDir, zombieLayer);
             SceneFactory.BuildScene(ScenePath, groundLayer);
 
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

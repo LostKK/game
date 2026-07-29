@@ -65,3 +65,9 @@ BalconyDefense.app/Contents/MacOS/BalconyDefense -batchmode -nographics -bdautot
 - 重新生成模型：`/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/blender/bd_models.py -- "$PWD/Assets/Models" all`
 - 重建预制体：Unity 批处理 `-executeMethod BalconyDefense.EditorTools.AssetBuilder.BuildAll`（内部自动调用 Blender 归一化构建器，按材质名映射卡通材质、挂碰撞体与脚本组件）
 - 模型画廊 QA：`-executeMethod BalconyDefense.EditorTools.ModelGallery.Run`，输出到 `gallery/`
+
+## 第三方资产（CC0）
+
+僵尸角色与部分枪械模型来自 Quaternius《Zombie Apocalypse Kit》（含 67 骨骼与 17 组动画），
+CC0 1.0 Universal 公共领域协议，可自由商用。许可证副本见 `Assets/Models/CC0/License.txt`。
+https://quaternius.com/packs/zombieapocalypsekit.html

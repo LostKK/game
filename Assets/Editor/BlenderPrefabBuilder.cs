@@ -71,7 +71,7 @@ namespace BalconyDefense.EditorTools
         }
 
         /// <summary>加载 FBX 并构建归一化层级到指定根物体下（跳过文件根与模型包装层）。</summary>
-        static bool BuildNormalized(string fbxPath, GameObject prefabRoot)
+        internal static bool BuildNormalized(string fbxPath, GameObject prefabRoot)
         {
             var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
             if (fbx == null) return false;

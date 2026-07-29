@@ -27,6 +27,7 @@ namespace BalconyDefense
         float wobbleSeed;
         Transform hpBar, hpFillRoot;
         Renderer hpFill;
+        Animator anim;   // CC0 骨骼动画（存在时替代程序化四肢摆动）
         static Material hpBgM, hpGreenM, hpYellowM, hpRedM;
 
         static void EnsureHpMats()
@@ -89,7 +90,10 @@ namespace BalconyDefense
             legL = transform.Find("Visual/LegL"); legR = transform.Find("Visual/LegR");
             head = transform.Find("Visual/Head");
             propT = transform.Find("Visual/Prop");
+            if (propT == null) propT = FindDeep(transform, "Hat");   // CC0 版帽子挂头骨
             wobbleSeed = Random.Range(0f, 100f);
+            anim = GetComponentInChildren<Animator>();
+            if (anim != null) anim.applyRootMotion = false;
             var hh = GetComponentInChildren<HeadHit>();
             if (hh != null) hh.owner = this;
             BuildHpBar();
@@ -152,6 +156,13 @@ namespace BalconyDefense
 
         void Animate(float speed)
         {
+            // CC0 骨骼动画僵尸：由 AnimatorController 驱动，这里只同步状态
+            if (anim != null)
+            {
+                anim.SetBool("Attack", attacking);
+                anim.speed = attacking ? 1.15f : Mathf.Clamp(0.7f + speed * 0.25f, 0.7f, 1.8f);
+                return;
+            }
             animT += Time.deltaTime * (attacking ? 6f : 4f + speed);
             float swing = Mathf.Sin(animT);
             float amp = attacking ? 55f : 32f;
@@ -185,6 +196,17 @@ namespace BalconyDefense
 
         void Awake() { visRoot = transform.Find("Visual"); }
 
+        static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            foreach (Transform c in t)
+            {
+                var r = FindDeep(c, name);
+                if (r != null) return r;
+            }
+            return null;
+        }
+
         void Start()
         {
             if (head != null) headBase = head.localPosition;
@@ -216,6 +238,7 @@ namespace BalconyDefense
                 AudioManager.I.PlayAt(isHead ? "hit_head" : "hit_flesh", hitPoint);
             }
             Flash(silent ? new Color(1f, 0.5f, 0.2f) : Color.white);
+            if (!silent && anim != null && Random.value < 0.35f) anim.SetTrigger("Hit");
             if (hp <= 0) Die(isHead);
         }
 
@@ -289,7 +312,29 @@ namespace BalconyDefense
             AudioManager.I.PlayAt("zombie_die", transform.position, 1f);
             // 帽子道具飞出去
             if (propT != null) StartCoroutine(PropFly(propT));
-            StartCoroutine(TumbleRoutine(new Vector3(Random.Range(-1f, 1f), Random.Range(3.5f, 5.5f), Random.Range(2f, 4f)), true));
+            if (anim != null)
+            {
+                // 骨骼动画版：播 Death 动画 → 倒地后沉入地面
+                anim.SetTrigger("Die");
+                foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+                StartCoroutine(SinkRoutine(1.5f));
+            }
+            else
+                StartCoroutine(TumbleRoutine(new Vector3(Random.Range(-1f, 1f), Random.Range(3.5f, 5.5f), Random.Range(2f, 4f)), true));
+        }
+
+        /// <summary>骨骼僵尸死亡收尾：等动画倒地 → 下沉消失。</summary>
+        IEnumerator SinkRoutine(float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            float t = 0;
+            while (t < 0.9f)
+            {
+                t += Time.deltaTime;
+                transform.position += Vector3.down * Time.deltaTime * 1.3f;
+                yield return null;
+            }
+            Destroy(gameObject);
         }
 
         IEnumerator PropFly(Transform prop)

@@ -34,3 +34,8 @@ gallery_log.txt
 blender_build_log.txt
 rebuild_log.txt
 release_build_log.txt
+cc0_build_log.txt
+dump_log.txt
+tools/assets_cc0/
+showcase.blend
+shot_w*.png
