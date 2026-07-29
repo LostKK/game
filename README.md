@@ -57,3 +57,11 @@ BalconyDefense.app/Contents/MacOS/BalconyDefense -batchmode -nographics -bdautot
 ```
 自动打第 1 关 35 秒，日志输出 `AUTOTEST PASSED` 即核心循环（生成→命中→击杀→计分→波次推进）正常。
 正式版（默认打包）中该参数无效，游戏不会出现任何自动开火/自动切枪行为。
+
+## Blender 高精建模流水线
+
+项目内全部模型（13 把武器 / 6 种僵尸 / 11 种环境装饰件）由 Blender 4.2 参数化脚本重新建模，FBX 存放于 `Assets/Models/`。
+
+- 重新生成模型：`/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/blender/bd_models.py -- "$PWD/Assets/Models" all`
+- 重建预制体：Unity 批处理 `-executeMethod BalconyDefense.EditorTools.AssetBuilder.BuildAll`（内部自动调用 Blender 归一化构建器，按材质名映射卡通材质、挂碰撞体与脚本组件）
+- 模型画廊 QA：`-executeMethod BalconyDefense.EditorTools.ModelGallery.Run`，输出到 `gallery/`

@@ -14,6 +14,7 @@ namespace BalconyDefense.EditorTools
         const string AudioDir = "Assets/Resources/Audio";
         const string WeaponDir = "Assets/Resources/Prefabs/Weapons";
         const string ZombieDir = "Assets/Resources/Prefabs/Zombies";
+        const string PropDir = "Assets/Resources/Prefabs/Props";
         const string SceneDir = "Assets/Scenes";
         const string ScenePath = "Assets/Scenes/Chapter1.unity";
 
@@ -29,6 +30,8 @@ namespace BalconyDefense.EditorTools
 
             PrefabFactory.BuildAllWeapons(WeaponDir);
             PrefabFactory.BuildAllZombies(ZombieDir, zombieLayer);
+            // Blender FBX 高精模型覆盖图元预制体（FBX 缺失时保留图元回退）
+            BlenderPrefabBuilder.BuildAll(WeaponDir, ZombieDir, PropDir, zombieLayer);
             SceneFactory.BuildScene(ScenePath, groundLayer);
 
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -42,6 +45,7 @@ namespace BalconyDefense.EditorTools
             Directory.CreateDirectory(AudioDir);
             Directory.CreateDirectory(WeaponDir);
             Directory.CreateDirectory(ZombieDir);
+            Directory.CreateDirectory(PropDir);
             Directory.CreateDirectory(SceneDir);
             AssetDatabase.Refresh();
         }

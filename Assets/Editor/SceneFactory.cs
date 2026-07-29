@@ -123,12 +123,11 @@ namespace BalconyDefense.EditorTools
             PrefabFactory.Part(env, PrimitiveType.Cube, "Ridge", PrefabFactory.Mat("roof_ridge", new Color(0.65f, 0.22f, 0.16f)), V(0, 8.75f, -0.5f), V(14.2f, 0.25f, 0.5f));
             PrefabFactory.Part(env, PrimitiveType.Cube, "Chimney", PrefabFactory.Mat("brick", new Color(0.7f, 0.35f, 0.28f)), V(4.6f, 9.3f, -1.2f), V(0.9f, 1.6f, 0.9f));
             PrefabFactory.Part(env, PrimitiveType.Cube, "ChimneyCap", PrefabFactory.Mat("dark", new Color(0.15f, 0.13f, 0.12f)), V(4.6f, 10.15f, -1.2f), V(1.1f, 0.15f, 1.1f));
-            // 阳台花盆（放在地面两侧，不挡视线）
+            // 阳台花盆（Blender 高精模型，放在地面两侧不挡视线）
             for (int i = 0; i < 2; i++)
             {
                 float px = i == 0 ? -4.2f : 4.2f;
-                PrefabFactory.Part(env, PrimitiveType.Cylinder, "Pot" + i, PrefabFactory.Mat("pot", new Color(0.75f, 0.4f, 0.25f)), V(px, 4.25f, -1.2f), V(0.35f, 0.2f, 0.35f));
-                PrefabFactory.Part(env, PrimitiveType.Sphere, "Bloom" + i, PrefabFactory.Mat(i == 1 ? "flower_yellow" : "flower_red", i == 1 ? new Color(1f, 0.85f, 0.3f) : new Color(0.95f, 0.35f, 0.4f)), V(px, 4.6f, -1.2f), V(0.3f, 0.3f, 0.3f));
+                Prop("pot", env, V(px, 4.05f, -1.2f), V(0, i * 40f, 0), 0.7f);
             }
 
             // ---------- 院墙栅栏 ----------
@@ -156,30 +155,23 @@ namespace BalconyDefense.EditorTools
             BuildNeighborHouse(env, 0f, 68f, PrefabFactory.Mat("house_blue", new Color(0.6f, 0.78f, 0.92f)), PrefabFactory.Mat("roof_blue", new Color(0.35f, 0.5f, 0.75f)));
             BuildNeighborHouse(env, 14f, 66f, PrefabFactory.Mat("house_yellow", new Color(0.98f, 0.88f, 0.55f)), roofM);
 
-            // ---------- 树木/花/白云/信箱 ----------
-            BuildTree(env, -14f, 14f);
-            BuildTree(env, 14f, 26f);
-            BuildTree(env, -15f, 34f);
+            // ---------- 树木/花/白云/信箱（Blender 高精模型） ----------
+            Prop("tree", env, V(-14f, 0, 14f), V(0, 15f, 0), 1f);
+            Prop("tree", env, V(14f, 0, 26f), V(0, 130f, 0), 1f);
+            Prop("tree", env, V(-15f, 0, 34f), V(0, 240f, 0), 1f);
             var rng = new System.Random(9);
             for (int i = 0; i < 16; i++)
             {
                 float fx = (float)(rng.NextDouble() * 20 - 10), fz = 8f + (float)rng.NextDouble() * 30f;
-                PrefabFactory.Part(env, PrimitiveType.Cube, "stem" + i, PrefabFactory.Mat("leaf", new Color(0.3f, 0.6f, 0.25f)), V(fx, 0.15f, fz), V(0.05f, 0.3f, 0.05f));
-                PrefabFactory.Part(env, PrimitiveType.Sphere, "fl" + i, PrefabFactory.Mat(i % 2 == 0 ? "flower_red" : "flower_yellow", i % 2 == 0 ? new Color(0.95f, 0.35f, 0.4f) : new Color(1f, 0.85f, 0.3f)), V(fx, 0.35f, fz), V(0.18f, 0.18f, 0.18f));
+                Prop(i % 2 == 0 ? "flower_red" : "flower_yellow", env, V(fx, 0.05f, fz), V(0, (float)rng.NextDouble() * 360f, 0), 1f);
             }
-            Material cloudM = PrefabFactory.Mat("cloud", new Color(1f, 1f, 1f));
             for (int i = 0; i < 5; i++)
             {
                 float cx = -25f + i * 12f, cy = 22f + (i % 3) * 4f, cz = 45f + i * 8f;
-                var croot = new GameObject("Cloud" + i).transform;
-                croot.SetParent(env, false);
-                for (int k = 0; k < 4; k++)
-                    PrefabFactory.Part(croot, PrimitiveType.Sphere, "puff" + k, cloudM,
-                        V(cx + k * 1.6f - 2.4f, cy + (k % 2) * 0.7f, cz), V(3f - k * 0.3f, 1.6f, 2f));
+                Prop("cloud", env, V(cx, cy, cz), V(0, i * 53f, 0), 0.85f + (i % 3) * 0.2f);
             }
             // 信箱
-            PrefabFactory.Part(env, PrimitiveType.Cube, "MailPost", wood, V(10.5f, 0.6f, 41f), V(0.12f, 1.2f, 0.12f));
-            PrefabFactory.Part(env, PrimitiveType.Cube, "MailBox", PrefabFactory.Mat("mail", new Color(0.85f, 0.25f, 0.25f)), V(10.5f, 1.35f, 41f), V(0.5f, 0.35f, 0.7f));
+            Prop("mailbox", env, V(10.5f, 0.04f, 41f), V(0, -15f, 0), 1f);
 
             // ---------- 庭院精修：石板路/灌木/蘑菇/树果 ----------
             Material stone = PrefabFactory.Mat("stone", new Color(0.8f, 0.78f, 0.72f));
@@ -187,22 +179,13 @@ namespace BalconyDefense.EditorTools
                 PrefabFactory.Part(env, PrimitiveType.Cube, "Path" + i, stone, V((i % 2 == 0 ? -0.35f : 0.35f), 0.07f, 7.5f - i * 1.5f), V(1.1f, 0.05f, 0.9f), V(0, (i % 3 - 1) * 6f, 0));
             Material bushM = PrefabFactory.Mat("bush", new Color(0.25f, 0.55f, 0.22f));
             foreach (var bx in new[] { -5.6f, -2.8f, 2.8f, 5.6f })
-            {
-                PrefabFactory.Part(env, PrimitiveType.Sphere, "Bush" + bx, bushM, V(bx, 0.5f, -0.6f), V(1.1f, 0.85f, 0.9f));
-                PrefabFactory.Part(env, PrimitiveType.Sphere, "BushTop" + bx, bushM, V(bx + 0.3f, 0.85f, -0.55f), V(0.6f, 0.5f, 0.5f));
-            }
+                Prop("bush", env, V(bx, 0.05f, -0.6f), V(0, bx * 30f, 0), 1f);
             foreach (var (mx, mz) in new[] { (-8.5f, 12f), (9f, 18f), (-9.2f, 24f) })
-            {
-                PrefabFactory.Part(env, PrimitiveType.Cylinder, "MushStem" + mx, PrefabFactory.Mat("cream", new Color(0.98f, 0.94f, 0.85f)), V(mx, 0.15f, mz), V(0.12f, 0.15f, 0.12f));
-                PrefabFactory.Part(env, PrimitiveType.Sphere, "MushCap" + mx, PrefabFactory.Mat("mush_red", new Color(0.85f, 0.25f, 0.2f)), V(mx, 0.38f, mz), V(0.36f, 0.2f, 0.36f));
-            }
-            Material appleM = PrefabFactory.Mat("apple", new Color(0.9f, 0.2f, 0.15f));
+                Prop("mushroom", env, V(mx, 0.05f, mz), V(0, mx * 20f, 0), 1f);
             var appleSpots = new[] { (-14f, 14f), (14f, 26f), (-15f, 34f) };
             for (int ti2 = 0; ti2 < appleSpots.Length; ti2++)
                 for (int k = 0; k < 3; k++)
-                    PrefabFactory.Part(env, PrimitiveType.Sphere, "Apple" + ti2 + "_" + k, appleM,
-                        V(appleSpots[ti2].Item1 + Mathf.Cos(k * 2.1f + ti2) * 1.2f, 3.4f + (k % 2) * 0.7f, appleSpots[ti2].Item2 + Mathf.Sin(k * 2.1f + ti2) * 1.2f),
-                        V(0.18f, 0.18f, 0.18f));
+                    Prop("apple", env, V(appleSpots[ti2].Item1 + Mathf.Cos(k * 2.1f + ti2) * 1.2f, 3.4f + (k % 2) * 0.7f, appleSpots[ti2].Item2 + Mathf.Sin(k * 2.1f + ti2) * 1.2f), V(0, k * 70f, 0), 1f);
 
             // ---------- 街道精修：斑马线/路灯/消防栓/井盖 ----------
             for (int i = -3; i <= 3; i++)
@@ -210,14 +193,8 @@ namespace BalconyDefense.EditorTools
             Material poleM = PrefabFactory.Mat("pole", new Color(0.3f, 0.32f, 0.35f));
             Material lampGlow = PrefabFactory.Mat("lamp_glow", new Color(1f, 0.95f, 0.7f), 0.3f, new Color(1f, 0.9f, 0.5f));
             foreach (var lx in new[] { -10f, 10f })
-            {
-                PrefabFactory.Part(env, PrimitiveType.Cylinder, "LampPole" + lx, poleM, V(lx, 2.5f, 44.5f), V(0.14f, 2.5f, 0.14f));
-                PrefabFactory.Part(env, PrimitiveType.Cube, "LampArm" + lx, poleM, V(lx * 0.96f, 4.9f, 45.3f), V(0.1f, 0.1f, 1.8f));
-                PrefabFactory.Part(env, PrimitiveType.Cube, "LampHead" + lx, lampGlow, V(lx * 0.96f, 4.75f, 46.2f), V(0.35f, 0.3f, 0.5f));
-            }
-            PrefabFactory.Part(env, PrimitiveType.Cylinder, "Hydrant", PrefabFactory.Mat("hyd_red", new Color(0.85f, 0.2f, 0.15f)), V(8.5f, 0.45f, 42.5f), V(0.28f, 0.45f, 0.28f));
-            PrefabFactory.Part(env, PrimitiveType.Sphere, "HydrantTop", PrefabFactory.Mat("hyd_red", new Color(0.85f, 0.2f, 0.15f)), V(8.5f, 0.95f, 42.5f), V(0.24f, 0.18f, 0.24f));
-            PrefabFactory.Part(env, PrimitiveType.Cylinder, "HydrantCap", PrefabFactory.Mat("gold", new Color(0.9f, 0.75f, 0.25f)), V(8.5f, 0.55f, 42.5f), V(0.32f, 0.06f, 0.32f));
+                Prop("lamp", env, V(lx, 0.04f, 44.5f), V(0, 0, 0), 1f);
+            Prop("hydrant", env, V(8.5f, 0.04f, 42.5f), V(0, 20f, 0), 1f);
             PrefabFactory.Part(env, PrimitiveType.Cylinder, "Manhole", PrefabFactory.Mat("manhole", new Color(0.35f, 0.36f, 0.4f)), V(-3f, 0.06f, 52f), V(0.9f, 0.02f, 0.9f));
 
             // ---------- 天空精修：太阳/光晕/飞鸟 ----------
@@ -267,6 +244,19 @@ namespace BalconyDefense.EditorTools
             g.layer = layer;
         }
 
+        /// <summary>实例化 Blender 装饰件预制体到场景。</summary>
+        static GameObject Prop(string name, Transform parent, Vector3 pos, Vector3 euler, float scale)
+        {
+            var p = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/Props/" + name + ".prefab");
+            if (p == null) { Debug.LogWarning("缺少装饰件预制体: " + name); return null; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(p);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(euler);
+            go.transform.localScale = Vector3.one * scale;
+            go.transform.SetParent(parent, true);
+            return go;
+        }
+
         static void BuildNeighborHouse(Transform parent, float x, float z, Material wall, Material roof)
         {
             PrefabFactory.Part(parent, PrimitiveType.Cube, "NH" + x, wall, V(x, 3.2f, z), V(9f, 6.4f, 7f));
@@ -275,16 +265,6 @@ namespace BalconyDefense.EditorTools
             foreach (var wx in new[] { -2.2f, 2.2f })
                 PrefabFactory.Part(parent, PrimitiveType.Cube, "NW" + x + "_" + wx, winM, V(x + wx, 3.8f, z - 3.6f), V(1.6f, 1.8f, 0.2f));
             PrefabFactory.Part(parent, PrimitiveType.Cube, "ND" + x, PrefabFactory.Mat("door", new Color(0.5f, 0.32f, 0.2f)), V(x, 1.3f, z - 3.6f), V(1.3f, 2.6f, 0.2f));
-        }
-
-        static void BuildTree(Transform parent, float x, float z)
-        {
-            Material trunk = PrefabFactory.Mat("trunk", new Color(0.45f, 0.3f, 0.18f));
-            Material leaf = PrefabFactory.Mat("leaf", new Color(0.3f, 0.6f, 0.25f));
-            PrefabFactory.Part(parent, PrimitiveType.Cylinder, "TT" + x + z, trunk, V(x, 1.5f, z), V(0.5f, 1.5f, 0.5f));
-            PrefabFactory.Part(parent, PrimitiveType.Sphere, "TL" + x + z + "_1", leaf, V(x, 3.8f, z), V(3.4f, 2.8f, 3.4f));
-            PrefabFactory.Part(parent, PrimitiveType.Sphere, "TL" + x + z + "_2", leaf, V(x + 1f, 4.6f, z + 0.5f), V(2.2f, 1.8f, 2.2f));
-            PrefabFactory.Part(parent, PrimitiveType.Sphere, "TL" + x + z + "_3", leaf, V(x - 1.1f, 4.4f, z - 0.4f), V(2f, 1.6f, 2f));
         }
     }
 }

@@ -27,3 +27,9 @@ diag_log.txt
 final_check_log.txt
 final_test_log.txt
 verify_log.txt
+gallery/
+probe_log.txt
+probe2_log.txt
+gallery_log.txt
+blender_build_log.txt
+rebuild_log.txt
